@@ -1,0 +1,50 @@
+{
+  "compilerOptions": {
+    /* Langage et modules */
+    "target": "ES2020",                    // Version JavaScript cible
+    "module": "commonjs",                  // Système de modules (CommonJS pour Node.js)
+    "lib": ["ES2020"],                     // Bibliothèques TypeScript à inclure
+    
+    /* Chemins et fichiers de sortie */
+    "outDir": "../dist",                    // Dossier de compilation
+    "rootDir": "../src",                    // Dossier source
+    
+    /* Options strictes (très important!) */
+    "strict": true,                        // Active tous les checks stricts
+    "noImplicitAny": true,                // Erreur si type 'any' implicite
+    "strictNullChecks": true,             // Vérification stricte des null/undefined
+    "strictFunctionTypes": true,          // Vérification stricte des types de fonctions
+    "strictBindCallApply": true,          // Vérification stricte de bind/call/apply
+    "strictPropertyInitialization": true, // Les propriétés de classe doivent être initialisées
+    "noImplicitThis": true,               // Erreur si 'this' a un type implicite
+    "alwaysStrict": true,                 // Émet "use strict" dans chaque fichier
+    
+    /* Checks supplémentaires */
+    "noUnusedLocals": true,               // Erreur si variables locales inutilisées
+    "noUnusedParameters": true,           // Erreur si paramètres inutilisés
+    "noImplicitReturns": true,            // Erreur si fonction ne retourne pas dans tous les cas
+    "noFallthroughCasesInSwitch": true,   // Erreur si oubli de break dans switch
+    
+    /* Interopérabilité des modules */
+    "esModuleInterop": true,              // Meilleure interop entre CommonJS et ES modules
+    "allowSyntheticDefaultImports": true, // Permet import default même si pas d'export default
+    "forceConsistentCasingInFileNames": true, // Cohérence de la casse des noms de fichiers
+    
+    /* Résolution de modules */
+    "moduleResolution": "node",           // Stratégie de résolution style Node.js
+    "resolveJsonModule": true,            // Permet d'importer des fichiers JSON
+    
+    /* Autres options */
+    "skipLibCheck": true,                 // Skip la vérification des fichiers .d.ts
+    "sourceMap": true,                    // Génère des source maps pour le debugging
+    "removeComments": true                // Supprime les commentaires du code compilé
+  },
+  "include": [
+    "./**/*"                              // Inclut tous les fichiers du répertoire courant
+  ],
+  "exclude": [
+    "node_modules",                       // Exclut node_modules
+    "dist",                               // Exclut le dossier de build
+    "**/*.test.ts"                        // Exclut les fichiers de test
+  ]
+}
