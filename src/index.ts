@@ -120,20 +120,24 @@ const startServer = async () => {
   try {
     await connectToDB();
 
-    app.listen(config.PORT, () => {
-      console.log('');
-      console.log('🚀 ================================');
-      console.log(`🚀 Serveur démarré avec succès`);
-      console.log('🚀 ================================');
-      console.log(`📍 URL: http://localhost:${config.PORT}`);
-      console.log(`🌍 Environnement: ${config.NODE_ENV}`);
-      console.log('🔐 Routes authentification:');
-      console.log(`   POST   http://localhost:${config.PORT}/api/auth/register`);
-      console.log(`   POST   http://localhost:${config.PORT}/api/auth/login`);
-      console.log(`   GET    http://localhost:${config.PORT}/api/auth/me`);
-      console.log('🚀 ================================');
-      console.log('');
-    });
+    // En mode test, Jest importe app directement via supertest
+    // → pas besoin de listen(), et ça évite le warning "open handles"
+    if (config.NODE_ENV !== 'test') {
+      app.listen(config.PORT, () => {
+        console.log('');
+        console.log('🚀 ================================');
+        console.log(`🚀 Serveur démarré avec succès`);
+        console.log('🚀 ================================');
+        console.log(`📍 URL: http://localhost:${config.PORT}`);
+        console.log(`🌍 Environnement: ${config.NODE_ENV}`);
+        console.log('🔐 Routes authentification:');
+        console.log(`   POST   http://localhost:${config.PORT}/api/auth/register`);
+        console.log(`   POST   http://localhost:${config.PORT}/api/auth/login`);
+        console.log(`   GET    http://localhost:${config.PORT}/api/auth/me`);
+        console.log('🚀 ================================');
+        console.log('');
+      });
+    }
   } catch (error) {
     console.error('❌ Erreur au démarrage du serveur:', error);
     process.exit(1);
