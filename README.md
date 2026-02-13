@@ -3,7 +3,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue)
 ![Node.js](https://img.shields.io/badge/Node.js-18+-green)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-brightgreen)
-![Tests](https://img.shields.io/badge/Tests-10%20passing-success)
+![Tests](https://img.shields.io/badge/Tests-80%20passing-success)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
 API REST backend pour système de gestion de restaurant, développée avec TypeScript, Express et MongoDB.
@@ -12,9 +12,11 @@ API REST backend pour système de gestion de restaurant, développée avec TypeS
 
 - ✅ **Authentification JWT complète** (register, login, logout)
 - ✅ **Gestion des utilisateurs** avec 6 rôles différents
+- ✅ **CRUD Menu** complet avec filtres et recherche
+- ✅ **CRUD Tables** avec gestion des statuts et disponibilité
 - ✅ **Modèles de données** : Users, Menu Items, Tables
 - ✅ **Validation Zod** pour toutes les entrées
-- ✅ **Tests automatisés** avec Jest (10 tests)
+- ✅ **Tests automatisés** avec Jest (80 tests passing)
 - ✅ **Base de données cloud** MongoDB Atlas
 - ✅ **Sécurité** : bcrypt, JWT, validation, CORS
 - ✅ **TypeScript** strict mode
@@ -30,7 +32,7 @@ API REST backend pour système de gestion de restaurant, développée avec TypeS
 
 ```bash
 # Cloner le repository
-git clone https://github.com/USERNAME/zengest-backend.git
+git clone https://github.com/DucSonNguyen1987/zengest-backend.git
 cd zengest-backend
 
 # Installer les dépendances
@@ -68,7 +70,7 @@ npm run test:coverage
 
 Le serveur démarre sur `http://localhost:3000`
 
-## 📝 Variables d'Environnement
+## 🔐 Variables d'Environnement
 
 Créez un fichier `.env` à la racine :
 
@@ -82,16 +84,41 @@ NODE_ENV=development
 
 ⚠️ **Important :** Ne commitez JAMAIS votre fichier `.env` !
 
-## 🔐 API Endpoints
+## 📡 API Endpoints
 
 ### Authentication
 
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| POST | `/api/auth/register` | Créer un compte | ❌ |
-| POST | `/api/auth/login` | Se connecter | ❌ |
-| GET | `/api/auth/me` | Obtenir son profil | ✅ |
-| POST | `/api/auth/logout` | Se déconnecter | ✅ |
+| Method | Endpoint | Description | Auth Required | Rôles |
+|--------|----------|-------------|---------------|-------|
+| POST | `/api/auth/register` | Créer un compte | ❌ | - |
+| POST | `/api/auth/login` | Se connecter | ❌ | - |
+| GET | `/api/auth/me` | Obtenir son profil | ✅ | Tous |
+
+### Menu Items
+
+| Method | Endpoint | Description | Auth Required | Rôles |
+|--------|----------|-------------|---------------|-------|
+| GET | `/api/menus` | Lister les plats | ❌ | - |
+| GET | `/api/menus/search?q=...` | Rechercher des plats | ❌ | - |
+| GET | `/api/menus/stats` | Statistiques du menu | ✅ | Admin, Owner, Manager |
+| GET | `/api/menus/:id` | Détail d'un plat | ❌ | - |
+| POST | `/api/menus` | Créer un plat | ✅ | Admin, Owner, Manager |
+| PUT | `/api/menus/:id` | Modifier un plat | ✅ | Admin, Owner, Manager |
+| PATCH | `/api/menus/:id/availability` | Toggle disponibilité | ✅ | Admin, Owner, Manager, Kitchen |
+| DELETE | `/api/menus/:id` | Supprimer un plat | ✅ | Admin, Owner |
+
+### Tables
+
+| Method | Endpoint | Description | Auth Required | Rôles |
+|--------|----------|-------------|---------------|-------|
+| GET | `/api/tables` | Lister les tables | ✅ | Tous |
+| GET | `/api/tables/stats` | Statistiques des tables | ✅ | Admin, Owner, Manager |
+| GET | `/api/tables/availability?guests=N` | Check disponibilité | ✅ | Tous |
+| GET | `/api/tables/:id` | Détail d'une table | ✅ | Tous |
+| POST | `/api/tables` | Créer une table | ✅ | Admin, Owner, Manager |
+| PUT | `/api/tables/:id` | Modifier une table | ✅ | Admin, Owner, Manager |
+| PATCH | `/api/tables/:id/status` | Changer le statut | ✅ | Admin, Owner, Manager, Staff_salle |
+| DELETE | `/api/tables/:id` | Supprimer une table | ✅ | Admin, Owner |
 
 ### Exemples de Requêtes
 
@@ -120,10 +147,43 @@ Content-Type: application/json
 }
 ```
 
-#### Get Me (Protected)
+#### Get Menus with Filters
 ```bash
-GET /api/auth/me
-Authorization: Bearer <your_jwt_token>
+GET /api/menus?category=dessert&available=true
+```
+
+#### Create Menu Item
+```bash
+POST /api/menus
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "name": "Tarte Tatin",
+  "description": "Tarte aux pommes caramélisées",
+  "category": "dessert",
+  "price": 8.50,
+  "ingredients": ["pommes", "pâte feuilletée", "sucre", "beurre"],
+  "allergens": ["gluten", "lactose"],
+  "preparationTime": 45
+}
+```
+
+#### Check Table Availability
+```bash
+GET /api/tables/availability?guests=4
+Authorization: Bearer <token>
+```
+
+#### Update Table Status
+```bash
+PATCH /api/tables/:id/status
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "status": "occupied"
+}
 ```
 
 ## 👥 Comptes de Test (après seed)
@@ -134,7 +194,7 @@ Authorization: Bearer <your_jwt_token>
 | Owner | owner@restaurant.com | Owner123! |
 | Manager | manager@restaurant.com | Manager123! |
 | Kitchen | kitchen@restaurant.com | Kitchen123! |
-| Staff | staff@restaurant.com | Staff123! |
+| Staff_salle | staff@restaurant.com | Staff123! |
 | Client | client@test.com | Client123! |
 
 ## 🧪 Tests
@@ -152,12 +212,28 @@ npm run test:coverage
 
 ### Suite de Tests
 
-- ✅ Register : création de compte, gestion des doublons
-- ✅ Login : connexion valide, credentials invalides
-- ✅ Get Me : profil utilisateur, rejet sans token
-- ✅ Total : **10 tests passants**
+**Authentication (7 tests)** ✅
+- Register : création de compte, gestion des doublons
+- Login : connexion valide, credentials invalides
+- Get Me : profil utilisateur, rejet sans token
 
-## 🏗️ Architecture du Projet
+**Menu Items (38 tests)** ✅
+- CRUD complet avec validation
+- Filtres par catégorie et disponibilité
+- Recherche textuelle
+- Statistiques
+- Autorisation par rôle
+
+**Tables (35 tests)** ✅
+- CRUD complet avec validation
+- Gestion des statuts (available, occupied, reserved)
+- Check de disponibilité par nombre de guests
+- Filtres multiples (status, location, capacity)
+- Autorisation par rôle
+
+**Total : 80 tests passants** 🎉
+
+## 🗂️ Architecture du Projet
 
 ```
 backend/
@@ -166,7 +242,9 @@ backend/
 │   │   ├── database.ts
 │   │   └── env.config.ts
 │   ├── controllers/         # Contrôleurs Express
-│   │   └── auth.controller.ts
+│   │   ├── auth.controller.ts
+│   │   ├── menu.controller.ts
+│   │   └── table.controller.ts
 │   ├── middlewares/         # Middlewares
 │   │   └── auth.middleware.ts
 │   ├── models/              # Modèles Mongoose
@@ -175,7 +253,9 @@ backend/
 │   │   └── Table.model.ts
 │   ├── routes/              # Définition des routes
 │   │   ├── index.ts
-│   │   └── auth.routes.ts
+│   │   ├── auth.routes.ts
+│   │   ├── menu.routes.ts
+│   │   └── table.routes.ts
 │   ├── services/            # Logique métier
 │   │   ├── auth.service.ts
 │   │   ├── user.service.ts
@@ -190,10 +270,13 @@ backend/
 │   │   ├── errors.ts
 │   │   └── seed.ts
 │   ├── validators/          # Schémas Zod
-│   │   └── auth.validator.ts
+│   │   ├── auth.validator.ts
+│   │   ├── menu.validator.ts
+│   │   └── table.validator.ts
 │   ├── __tests__/           # Tests Jest
 │   │   ├── auth.test.ts
-│   │   └── debug-auth.test.ts
+│   │   ├── menu.test.ts
+│   │   └── table.test.ts
 │   └── index.ts             # Point d'entrée
 ├── dist/                    # Code compilé (généré)
 ├── .env                     # Variables d'environnement (non versionné)
@@ -230,31 +313,55 @@ backend/
 - ✅ CORS configuré
 - ✅ Mongoose schema validation
 - ✅ Error handling centralisé
+- ✅ Autorisation basée sur les rôles
 
 ## 📚 Modèles de Données
 
 ### User
-- firstName, lastName
-- email (unique)
-- password (hashed)
-- role (Admin, Owner, Manager, Kitchen, Staff_bar, Staff_salle, Client)
-- phone (optional)
-- isActive
+```typescript
+{
+  firstName: string;
+  lastName: string;
+  email: string;          // unique
+  password: string;       // hashed
+  role: UserRole;         // Admin | Owner | Manager | Kitchen | Staff_salle | Client
+  phone?: string;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
 
 ### MenuItem
-- name, description
-- category (Entree, Plat, Dessert, Boisson, etc.)
-- price, ingredients, allergens
-- available, preparationTime
-- imageUrl (optional)
+```typescript
+{
+  name: string;
+  description: string;
+  category: MenuCategory; // Entree | Plat | Dessert | Boisson | Aperitif
+  price: number;
+  ingredients: string[];
+  allergens?: string[];
+  available: boolean;
+  preparationTime: number; // minutes
+  imageUrl?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
 
 ### Table
-- tableNumber (unique)
-- capacity
-- status (Available, Occupied, Reserved)
-- location (terrasse, interieur, jardin, etc.)
+```typescript
+{
+  tableNumber: number;     // unique
+  capacity: number;        // 1-20
+  status: TableStatus;     // Available | Occupied | Reserved
+  location: string;        // terrasse | interieur | jardin | salle-privee | bar
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
 
-## 🔄 Workflow de Développement
+## 📄 Workflow de Développement
 
 ### Créer une nouvelle feature
 
@@ -306,7 +413,7 @@ MIT License - voir le fichier [LICENSE](LICENSE) pour plus de détails.
 
 ## 👤 Auteur
 
-**Votre Nom**
+**Duc Son Nguyen**
 - GitHub: [@DucSonNguyen1987](https://github.com/DucSonNguyen1987)
 - Email: duc.son.nguyen48@gmail.com
 
@@ -321,24 +428,29 @@ MIT License - voir le fichier [LICENSE](LICENSE) pour plus de détails.
 
 ## 🗺️ Roadmap
 
-### Version 1.0 (Actuelle) ✅
+### Version 1.0 ✅
 - [x] Authentication complète
 - [x] User management
-- [x] Tests automatisés
+- [x] CRUD Menu items complet
+- [x] CRUD Tables complet
+- [x] Tests automatisés (80 tests)
 - [x] Database models
+- [x] Validation Zod
 
 ### Version 1.1 (Prochaine)
-- [ ] CRUD Menu items
-- [ ] CRUD Tables
-- [ ] Documentation Swagger
+- [ ] Order management (Commandes)
+- [ ] Reservations system
+- [ ] Documentation Swagger/OpenAPI
 - [ ] Rate limiting
+- [ ] Logging avancé
 
 ### Version 2.0 (Future)
-- [ ] Order management
-- [ ] Reservations system
 - [ ] Real-time notifications (WebSocket)
-- [ ] Payment integration
+- [ ] Payment integration (Stripe)
 - [ ] Analytics dashboard
+- [ ] Image upload (Cloudinary/S3)
+- [ ] Email notifications
+- [ ] Multi-restaurant support
 
 ---
 

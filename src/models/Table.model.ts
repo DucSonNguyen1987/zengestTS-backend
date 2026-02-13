@@ -69,7 +69,7 @@ const tableSchema = new Schema< ITableDocument, ITableModel> (
                 values: ['terrasse', 'interieur', 'jardin', 'salle-privee', 'bar'],
                 default: 'Emplacement invalide'
             },
-            default: 'intérieur'
+            default: 'interieur'
         }
     },
     {
